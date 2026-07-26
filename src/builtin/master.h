@@ -5,3 +5,4 @@
 #include "fg.h"
 #include "bg.h"
 #include "disown.h"
+/*neo: "source.h" belongs in `master.c` because it relies on `parse.h` */

@@ -1,5 +1,5 @@
-static int builtin_cd(char **args) {
-    char *dir;
+static int builtin_cd(char** args) {
+    char* dir;
     if (!args[1]) {
         dir = getenv("HOME");
         if (!dir) {

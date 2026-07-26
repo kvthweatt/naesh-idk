@@ -1,18 +1,15 @@
 #include "naesh.h"
-int naesh_execute(char **args) {
+static void naesh_shebang_exec(const char* resolved, char** args);
+int naesh_execute(char** args) {
     pid_t pid;
     int status;
-    char *resolved;
+    char* resolved;
     if (!args || !args[0]) return 0;
     if (is_builtin(args[0])) return run_builtin(args);
     resolved = naesh_path_resolve(args[0]);
     pid = fork();
     if (pid == 0) {
-        if (resolved) {
-            execvp(resolved, args);
-        } else {
-            execvp(args[0], args);
-        }
+        naesh_shebang_exec(resolved ? resolved : args[0], args);
         perror(args[0]);
         _exit(127);
     } else if (pid > 0) {
@@ -29,7 +26,7 @@ int naesh_execute(char **args) {
     return 0;
 }
 
-static int apply_redirects(naesh_cmd *cmd) {
+static int apply_redirects(naesh_cmd* cmd) {
     int fd;
     if (cmd->redir_in) {
         fd = open(cmd->redir_in, O_RDONLY);
@@ -61,7 +58,76 @@ static int apply_redirects(naesh_cmd *cmd) {
     return 0;
 }
 
-int naesh_exec_pipeline(naesh_pipeline *pl) {
+static void naesh_shebang_exec(const char* resolved, char** args) {
+    int fd;
+    char magic[2];
+    ssize_t nread;
+    fd = open(resolved, O_RDONLY);
+    if (fd == -1) {
+        execvp(resolved, args);
+        return;
+    }
+    magic[0] = '\0';
+    magic[1] = '\0';
+    nread = read(fd, magic, 2);
+    close(fd);
+    if (nread == 2 && magic[0] == '#' && magic[1] == '!') {
+        FILE *fp;
+        char buf[NAESH_BUF_SIZE];
+        char *p;
+        char *nl;
+        char *interp;
+        char *opt_arg;
+        int argc;
+        int i;
+        int extra;
+        fp = fopen(resolved, "r");
+        if (!fp) {
+            execvp(resolved, args);
+            return;
+        }
+        if (!fgets(buf, NAESH_BUF_SIZE, fp)) {
+            fclose(fp);
+            execvp(resolved, args);
+            return;
+        }
+        fclose(fp);
+        nl = strchr(buf, '\n');
+        if (nl) *nl = '\0';
+        p = buf + 2;
+        while (*p == ' ' || *p == '\t') p++;
+        interp = p;
+        while (*p && *p != ' ' && *p != '\t') p++;
+        if (*p) {
+            *p = '\0';
+            p++;
+            while (*p == ' ' || *p == '\t') p++;
+        }
+        opt_arg = (*p) ? p : NULL;
+        argc = 0;
+        while (args[argc]) argc++;
+        extra = opt_arg ? 2 : 1;
+        {
+            char **new_args;
+            new_args = (char **)malloc(sizeof(char *) * (size_t)(argc + extra));
+            if (!new_args) {
+                execvp(resolved, args);
+                return;
+            }
+            new_args[0] = strdup(interp);
+            if (opt_arg) new_args[1] = strdup(opt_arg);
+            for (i = 0; args[i]; i++) {new_args[extra + i] = args[i];}
+            new_args[extra + i] = NULL;
+            execvp(new_args[0], new_args);
+            for (i = 0; i < extra; i++) free(new_args[i]);
+            free(new_args);
+        }
+    } else {
+        execvp(resolved, args);
+    }
+}
+
+int naesh_exec_pipeline(naesh_pipeline* pl) {
     int i;
     int prev_fd;
     int pipefd[2];
@@ -90,11 +156,7 @@ int naesh_exec_pipeline(naesh_pipeline *pl) {
                 if (apply_redirects(cmd) == -1) _exit(1);
                 {
                     char *resolved = naesh_path_resolve(cmd->args[0]);
-                    if (resolved) {
-                        execvp(resolved, cmd->args);
-                    } else {
-                        execvp(cmd->args[0], cmd->args);
-                    }
+                    naesh_shebang_exec(resolved ? resolved : cmd->args[0], cmd->args);
                 }
                 perror(cmd->args[0]);
                 _exit(127);
@@ -126,26 +188,22 @@ int naesh_exec_pipeline(naesh_pipeline *pl) {
                 read(sync_pipe[0], &c, 1);
                 close(sync_pipe[0]);
                 {
-                    char *resolved = naesh_path_resolve(cmd->args[0]);
-                    if (resolved) {
-                        execvp(resolved, cmd->args);
-                    } else {
-                        execvp(cmd->args[0], cmd->args);
-                    }
+                    char* resolved = naesh_path_resolve(cmd->args[0]);
+                    naesh_shebang_exec(resolved ? resolved : cmd->args[0], cmd->args);
                 }
                 perror(cmd->args[0]);
                 _exit(127);
             } else if (pid > 0) {
                 char c = 'y';
                 setpgid(pid, pid);
-                tcsetpgrp(STDIN_FILENO, pid);
+                if (isatty(STDIN_FILENO)) tcsetpgrp(STDIN_FILENO, pid);
                 close(sync_pipe[0]);
                 write(sync_pipe[1], &c, 1);
                 close(sync_pipe[1]);
                 do {
                     waitpid(pid, &status, WUNTRACED);
                 } while (!WIFEXITED(status) && !WIFSIGNALED(status));
-                tcsetpgrp(STDIN_FILENO, getpid());
+                if (isatty(STDIN_FILENO)) tcsetpgrp(STDIN_FILENO, getpid());
                 return WIFEXITED(status) ? WEXITSTATUS(status) : 1;
             } else {
                 perror("fork");
@@ -184,12 +242,8 @@ int naesh_exec_pipeline(naesh_pipeline *pl) {
             }
             if (apply_redirects(&pl->cmds[i]) == -1) _exit(1);
             {
-                char *resolved = naesh_path_resolve(pl->cmds[i].args[0]);
-                if (resolved) {
-                    execvp(resolved, pl->cmds[i].args);
-                } else {
-                    execvp(pl->cmds[i].args[0], pl->cmds[i].args);
-                }
+                char* resolved = naesh_path_resolve(pl->cmds[i].args[0]);
+                naesh_shebang_exec(resolved ? resolved : pl->cmds[i].args[0], pl->cmds[i].args);
                 perror(pl->cmds[i].args[0]);
                 _exit(127);
             }
@@ -216,7 +270,7 @@ int naesh_exec_pipeline(naesh_pipeline *pl) {
         free(pids);
         return 0;
     }
-    tcsetpgrp(STDIN_FILENO, pids[0]);
+    if (isatty(STDIN_FILENO)) tcsetpgrp(STDIN_FILENO, pids[0]);
     last_status = 0;
     for (i = 0; i < pl->count; i++) {
         do {
@@ -224,7 +278,7 @@ int naesh_exec_pipeline(naesh_pipeline *pl) {
         } while (!WIFEXITED(status) && !WIFSIGNALED(status));
         last_status = WIFEXITED(status) ? WEXITSTATUS(status) : 1;
     }
-    tcsetpgrp(STDIN_FILENO, getpid());
+    if (isatty(STDIN_FILENO)) tcsetpgrp(STDIN_FILENO, getpid());
     free(pids);
     return last_status;
 }

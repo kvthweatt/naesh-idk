@@ -18,7 +18,7 @@
 - [x] job control (fg, bg, jobs, disown)
 - [x] command history
 - [ ] tab completion
-- [ ] script execution (. file / source)
+- [x] script execution (. file / source)
 
 ## two
 - [ ] syntax highlighting
@@ -37,7 +37,7 @@
 - [ ] POSIX compliance audit
 - [ ] man page
 - [ ] --help / --version flags
-- [ ] shebang support
+- [x] shebang support
 - [ ] coprocesses
 - [ ] blocks (for, while, if, switch)
 - [ ] functions

@@ -17,11 +17,11 @@
 #define NAESH_MAX_JOBS 64
 typedef enum { JOB_RUNNING, JOB_STOPPED, JOB_DONE } job_status;
 typedef struct {
-    char **args;
-    char *redir_in;
-    char *redir_out;
+    char** args;
+    char* redir_in;
+    char* redir_out;
     int append_out;
-    char *redir_err;
+    char* redir_err;
     int append_err;
 } naesh_cmd;
 typedef struct {
@@ -30,10 +30,10 @@ typedef struct {
     int background;
 } naesh_pipeline;
 int naesh_repl(void);
-char **naesh_parse_line(char *line, int **quote_flags);
-void naesh_quote_flags_free(int *quote_flags);
-naesh_pipeline *naesh_parse(char **tokens);
-void naesh_pipeline_free(naesh_pipeline *pl);
-int naesh_exec_pipeline(naesh_pipeline *pl);
-int naesh_execute(char **args);
+char** naesh_parse_line(char* line, int** quote_flags);
+void naesh_quote_flags_free(int* quote_flags);
+naesh_pipeline* naesh_parse(char** tokens);
+void naesh_pipeline_free(naesh_pipeline* pl);
+int naesh_exec_pipeline(naesh_pipeline* pl);
+int naesh_execute(char** args);
 #endif

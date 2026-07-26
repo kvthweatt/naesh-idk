@@ -1,7 +1,7 @@
-static char *naesh_path_resolve(const char *cmd) {
-    char *pathenv;
-    char *pathcpy;
-    char *dir;
+static char* naesh_path_resolve(const char *cmd) {
+    char* pathenv;
+    char* pathcpy;
+    char* dir;
     char fullpath[NAESH_BUF_SIZE];
     if (cmd[0] == '/' || cmd[0] == '.') {
         if (access(cmd, X_OK) == 0) return strdup(cmd);

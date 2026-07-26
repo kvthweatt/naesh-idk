@@ -1,9 +1,9 @@
 #include "naesh.h"
 int naesh_repl(void) {
-    char *line;
-    char **args;
-    int *quote_flags;
-    naesh_pipeline *pipeline;
+    char* line;
+    char** args;
+    int* quote_flags;
+    naesh_pipeline* pipeline;
     int lastexit;
     lastexit = 0;
     setup_signals();

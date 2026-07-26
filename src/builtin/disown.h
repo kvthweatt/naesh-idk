@@ -1,4 +1,4 @@
-static int builtin_disown(char **args) {
+static int builtin_disown(char** args) {
     int idx;
     int i;
     int new_count;

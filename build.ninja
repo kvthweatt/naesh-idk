@@ -1,6 +1,7 @@
 cc = clang
-cflags = -ansi -nostdlib -std=c89 -pedantic -Wall -Weverything -Wextra -Werror -Wno-disabled-macro-expansion -Wno-unsafe-buffer-usage -Wno-padded -D_POSIX_C_SOURCE=200809L
-ldflags = -ansi -std=c89
+cflags = -nostdlib -std=c89 -pedantic -Wall -Weverything -Wextra -Werror -Wno-disabled-macro-expansion -Wno-unsafe-buffer-usage -Wno-padded -D_POSIX_C_SOURCE=200809L
+ldflags = -std=c89
+prefix = /usr
 rule cc
   command = $cc $cflags -c $in -o $out
   depfile = $out.d
@@ -8,6 +9,12 @@ rule cc
 rule link
   command = $cc $ldflags $in -o $out
 
+rule install
+  command = cp $in $out
+  description = Installing $in to $out
+
 build out/naesh.o: cc src/master.c
 build out/naesh: link out/naesh.o
+build $prefix/bin/naesh: install out/naesh
+build install: phony $prefix/bin/naesh
 default out/naesh

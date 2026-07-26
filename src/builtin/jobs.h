@@ -1,4 +1,4 @@
-static int builtin_jobs(char **args) {
+static int builtin_jobs(char** args) {
     int i;
     const char *state_str;
     (void)args;

@@ -7,4 +7,5 @@
 #include "exec.h"
 #include "parse.h"
 #include "repl.h"
+#include "builtin/source.h" /*neo: repeated comment, i know. dont move to `builtin/master.h` */
 #include "main.h"

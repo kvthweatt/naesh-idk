@@ -1,5 +1,5 @@
 #include "naesh.h"
-char **naesh_parse_line(char *line, int **out_quote_flags) {
+char **naesh_parse_line(char* line, int** out_quote_flags) {
     int buf_size = NAESH_BUF_SIZE;
     int tok_size = NAESH_BUF_SIZE;
     int flag_size = NAESH_BUF_SIZE;
@@ -7,10 +7,10 @@ char **naesh_parse_line(char *line, int **out_quote_flags) {
     int tpos = 0;
     int in_sq = 0;
     int in_dq = 0;
-    char *p;
-    char *tok;
-    char **tokens;
-    int *quote_flags;
+    char* p;
+    char* tok;
+    char** tokens;
+    int* quote_flags;
     tokens = (char **)malloc(sizeof(char *) * (size_t)buf_size);
     tok = (char *)malloc((size_t)tok_size);
     quote_flags = (int *)malloc(sizeof(int) * (size_t)flag_size);
@@ -73,8 +73,8 @@ char **naesh_parse_line(char *line, int **out_quote_flags) {
         if (tpos > 0) {
             if (pos >= buf_size) {
                 buf_size *= 2;
-                tokens = (char **)realloc(tokens, sizeof(char *) * (size_t)buf_size);
-                quote_flags = (int *)realloc(quote_flags, sizeof(int) * (size_t)buf_size);
+                tokens = (char**)realloc(tokens, sizeof(char *) * (size_t)buf_size);
+                quote_flags = (int*)realloc(quote_flags, sizeof(int) * (size_t)buf_size);
                 if (!tokens || !quote_flags) {
                     fprintf(stderr, "naesh: allocation error\n");
                     exit(1);
@@ -87,8 +87,8 @@ char **naesh_parse_line(char *line, int **out_quote_flags) {
             if (*p == '>' && p[1] == '>') {
                 if (pos >= buf_size) {
                     buf_size *= 2;
-                    tokens = (char **)realloc(tokens, sizeof(char *) * (size_t)buf_size);
-                    quote_flags = (int *)realloc(quote_flags, sizeof(int) * (size_t)buf_size);
+                    tokens = (char**)realloc(tokens, sizeof(char *) * (size_t)buf_size);
+                    quote_flags = (int*)realloc(quote_flags, sizeof(int) * (size_t)buf_size);
                     if (!tokens || !quote_flags) {
                         fprintf(stderr, "naesh: allocation error\n");
                         exit(1);
@@ -101,8 +101,8 @@ char **naesh_parse_line(char *line, int **out_quote_flags) {
             } else {
                 if (pos >= buf_size) {
                     buf_size *= 2;
-                    tokens = (char **)realloc(tokens, sizeof(char *) * (size_t)buf_size);
-                    quote_flags = (int *)realloc(quote_flags, sizeof(int) * (size_t)buf_size);
+                    tokens = (char**)realloc(tokens, sizeof(char *) * (size_t)buf_size);
+                    quote_flags = (int*)realloc(quote_flags, sizeof(int) * (size_t)buf_size);
                     if (!tokens || !quote_flags) {
                         fprintf(stderr, "naesh: allocation error\n");
                         exit(1);
@@ -126,11 +126,11 @@ char **naesh_parse_line(char *line, int **out_quote_flags) {
     return tokens;
 }
 
-void naesh_quote_flags_free(int *quote_flags) {
+void naesh_quote_flags_free(int* quote_flags) {
     free(quote_flags);
 }
 
-static void naesh_cmd_free(naesh_cmd *cmd) {
+static void naesh_cmd_free(naesh_cmd* cmd) {
     int j;
     if (!cmd) return;
     if (cmd->args) {
@@ -142,11 +142,11 @@ static void naesh_cmd_free(naesh_cmd *cmd) {
     free(cmd->redir_err);
 }
 
-static char *expand_env(const char *token, int lastexit, int quoted) {
-    char *result;
+static char* expand_env(const char* token, int lastexit, int quoted) {
+    char* result;
     int rsize;
     int rpos;
-    const char *p;
+    const char* p;
     if (!token) return NULL;
     if (quoted == 1 || !strchr(token, '$')) return strdup(token);
     rsize = NAESH_BUF_SIZE;
@@ -278,7 +278,7 @@ static char *expand_env(const char *token, int lastexit, int quoted) {
     return result;
 }
 
-naesh_pipeline *naesh_parse(char **tokens) {
+naesh_pipeline* naesh_parse(char **tokens) {
     naesh_pipeline *pl;
     int cmd_count;
     int cmd_idx;
@@ -434,7 +434,7 @@ naesh_pipeline *naesh_parse(char **tokens) {
     return pl;
 }
 
-void naesh_pipeline_free(naesh_pipeline *pl) {
+void naesh_pipeline_free(naesh_pipeline* pl) {
     int i;
     if (!pl) return;
     if (pl->cmds) {

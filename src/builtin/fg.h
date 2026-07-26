@@ -1,4 +1,4 @@
-static int builtin_fg(char **args) {
+static int builtin_fg(char** args) {
     int idx;
     int status;
     int i;

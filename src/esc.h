@@ -9,9 +9,9 @@ static int hexval(char c) {
     return -1;
 }
 
-static char *esc(const char *in) {
+static char* esc(const char* in) {
     size_t len;
-    char *out;
+    char* out;
     size_t j;
     size_t i;
     len = strlen(in);

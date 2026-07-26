@@ -2,7 +2,7 @@
 #define NAESH_LINE_MAX 4096
 #include <termios.h>
 #include <signal.h>
-static char *history[NAESH_HISTORY_SIZE];
+static char* history[NAESH_HISTORY_SIZE];
 static int history_count = 0;
 static int history_index = -1;
 static struct termios orig_termios;
@@ -28,8 +28,8 @@ static int enable_raw_mode(void) {
     return 0;
 }
 
-static void history_add(const char *line) {
-    char *dup;
+static void history_add(const char* line) {
+    char* dup;
     if (!line || !line[0]) return;
     if (history_count > 0 && strcmp(history[history_count - 1], line) == 0) return;
     dup = strdup(line);
@@ -53,7 +53,7 @@ static void history_free(void) {
     history_index = -1;
 }
 
-static void render_line(const char *buf, size_t len, size_t cursor) {
+static void render_line(const char* buf, size_t len, size_t cursor) {
     size_t i;
     printf("\033[?25l");
     printf("\r\033[K%s", NAESH_PROMPT);
@@ -63,8 +63,8 @@ static void render_line(const char *buf, size_t len, size_t cursor) {
     fflush(stdout);
 }
 
-static char *naesh_read_line_plain(void);
-static char *naesh_read_line(void) {
+static char* naesh_read_line_plain(void);
+static char* naesh_read_line(void) {
     char buf[NAESH_LINE_MAX];
     size_t len = 0;
     size_t cursor = 0;
@@ -261,7 +261,7 @@ static char *naesh_read_line(void) {
     return NULL;
 }
 
-static char *naesh_read_line_plain(void) {
+static char* naesh_read_line_plain(void) {
     char *line = NULL;
     size_t len = 0;
     ssize_t nread;

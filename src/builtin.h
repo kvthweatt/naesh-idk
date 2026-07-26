@@ -1,7 +1,7 @@
 #define NAESH_MAX_BUILTINS 64 /*neo: why? idk either. felt like a good number */
-typedef int (*builtin_fn)(char **args);
+typedef int (*builtin_fn)(char** args);
 typedef struct {
-    const char *name;
+    const char* name;
     builtin_fn func;
 } naesh_builtin_entry;
 static naesh_builtin_entry naesh_builtin[NAESH_MAX_BUILTINS];

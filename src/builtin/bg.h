@@ -1,4 +1,4 @@
-static int builtin_bg(char **args) {
+static int builtin_bg(char** args) {
     int idx;
     if (!args[1]) {
         fprintf(stderr, "bg: usage: bg <job_id>\n");

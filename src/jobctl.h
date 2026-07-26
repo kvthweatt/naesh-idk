@@ -57,7 +57,7 @@ static void cleanup_jobs(void) {
     }
     job_count = write_idx;
 }
-static int add_job(pid_t *pids, int pid_count, const char *cmd, job_status state) {
+static int add_job(pid_t* pids, int pid_count, const char* cmd, job_status state) {
     int idx;
     int i;
     if (job_count >= NAESH_MAX_JOBS) {
